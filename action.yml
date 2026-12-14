@@ -1,0 +1,61 @@
+name: MCP Server Testkit
+description: >-
+  Protocol, schema-lint, robustness and latency-budget checks for an MCP server, with JSON, Markdown and
+  JUnit reports and a job summary.
+author: Katsiaryna Belskaya
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  command:
+    description: Command that starts the server over stdio, for example "python -m my_server".
+    required: false
+    default: ""
+  url:
+    description: Streamable HTTP endpoint of a server that is already running, for example http://127.0.0.1:8000/mcp.
+    required: false
+    default: ""
+  config:
+    description: Path to an mcp-testkit TOML config file.
+    required: false
+    default: ""
+  checks:
+    description: Comma-separated check ids or globs, for example "protocol.*,schema.*". Default is every check.
+    required: false
+    default: ""
+  fail-on:
+    description: Fail the step on "fail" findings (default) or on "warn" findings too.
+    required: false
+    default: fail
+  report-dir:
+    description: Directory for report.json, report.md and junit.xml.
+    required: false
+    default: mcp-testkit-report
+  python:
+    description: Python 3.11+ interpreter used to build the testkit's own virtual environment.
+    required: false
+    default: python3
+
+outputs:
+  status:
+    description: pass or fail.
+    value: ${{ steps.run.outputs.status }}
+  report-dir:
+    description: Directory holding the reports.
+    value: ${{ steps.run.outputs.report-dir }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_CHECKS: ${{ inputs.checks }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_REPORT_DIR: ${{ inputs.report-dir }}
+        INPUT_PYTHON: ${{ inputs.python }}
+      run: bash "$GITHUB_ACTION_PATH/action/run.sh"

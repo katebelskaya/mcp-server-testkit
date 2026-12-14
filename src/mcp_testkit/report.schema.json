@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mcp-testkit:report:v1",
+  "title": "mcp-testkit report",
+  "description": "The JSON report written by `mcp-testkit run --json`. Version 1.",
+  "type": "object",
+  "required": ["schema", "tool", "started_at", "duration_s", "target", "server", "summary", "checks", "budgets"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mcp-testkit/report/v1"},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version", "mcp_sdk"],
+      "properties": {
+        "name": {"const": "mcp-testkit"},
+        "version": {"type": "string"},
+        "mcp_sdk": {"type": "string"}
+      }
+    },
+    "started_at": {"type": "string", "format": "date-time"},
+    "duration_s": {"type": "number", "minimum": 0},
+    "target": {
+      "type": "object",
+      "required": ["transport"],
+      "properties": {
+        "transport": {"enum": ["stdio", "http"]},
+        "command": {"type": "array", "items": {"type": "string"}},
+        "url": {"type": "string"}
+      }
+    },
+    "server": {
+      "type": "object",
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "title": {"type": ["string", "null"]},
+        "protocol_version": {"type": ["string", "null"]},
+        "capabilities": {"type": "object"},
+        "instructions": {"type": ["string", "null"]}
+      }
+    },
+    "connect_error": {"type": ["string", "null"]},
+    "restarts": {"type": "integer", "minimum": 0},
+    "summary": {
+      "type": "object",
+      "required": ["total", "passed", "warned", "failed", "skipped", "errored"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "passed": {"type": "integer", "minimum": 0},
+        "warned": {"type": "integer", "minimum": 0},
+        "failed": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0},
+        "errored": {"type": "integer", "minimum": 0}
+      }
+    },
+    "settings": {"type": "object"},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "budgets": {"type": "array", "items": {"$ref": "#/$defs/budget"}}
+  },
+  "$defs": {
+    "status": {"enum": ["pass", "info", "warn", "fail", "skip", "error"]},
+    "check": {
+      "type": "object",
+      "required": ["id", "category", "title", "status", "summary", "duration_s", "findings"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^(protocol|schema|robustness|budgets)\\.[a-z0-9-]+$"},
+        "category": {"enum": ["protocol", "schema", "robustness", "budgets"]},
+        "title": {"type": "string"},
+        "status": {"$ref": "#/$defs/status"},
+        "summary": {"type": "string"},
+        "duration_s": {"type": "number", "minimum": 0},
+        "metrics": {"type": "object"},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["severity", "subject", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "severity": {"$ref": "#/$defs/status"},
+        "subject": {"type": "string"},
+        "message": {"type": "string"},
+        "details": {"type": "object"}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["tool", "samples", "p50_ms", "p95_ms", "error_rate", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": {"type": "string"},
+        "samples": {"type": "integer", "minimum": 0},
+        "planned": {"type": "integer", "minimum": 1},
+        "p50_ms": {"type": ["number", "null"]},
+        "p95_ms": {"type": ["number", "null"]},
+        "max_ms": {"type": ["number", "null"]},
+        "errors": {"type": "integer", "minimum": 0},
+        "error_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "budget": {
+          "type": "object",
+          "properties": {
+            "p50_ms": {"type": "number"},
+            "p95_ms": {"type": "number"},
+            "max_error_rate": {"type": "number"}
+          }
+        },
+        "latency_status": {"$ref": "#/$defs/status"},
+        "error_status": {"$ref": "#/$defs/status"},
+        "status": {"$ref": "#/$defs/status"},
+        "stopped_early": {"type": "boolean"},
+        "last_error": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

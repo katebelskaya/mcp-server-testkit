@@ -1,0 +1,21 @@
+# Settings used by `make demo` and the acceptance tests. The server command comes from the command line,
+# so one file serves both example servers. Every key is optional; these are the documented defaults except
+# call_s, shortened so a hung probe costs less time.
+
+[timeouts]
+connect_s = 30.0
+call_s = 5.0
+ping_s = 0.5
+
+[lint]
+description_min = 20
+description_max = 1024
+
+[robustness]
+oversized_bytes = 1048576
+
+[budgets]
+samples = 20
+p50_ms = 250
+p95_ms = 1000
+max_error_rate = 0.05
